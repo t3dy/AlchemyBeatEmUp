@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alchemical Image Database — Pixelated Sprites Viewer</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="title-row">
+    <h1>Alchemical Image Database</h1>
+    <p class="subtitle">Original engravings &amp; pixelated game-asset versions, side by side</p>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="controls">
+    <label>Work
+      <select id="work-filter"><option value="">All works</option></select>
+    </label>
+    <label>Search
+      <input type="text" id="search" placeholder="caption, license, folio..." />
+    </label>
+    <label>Display
+      <select id="size-toggle">
+        <option value="thumb">Thumbnails (96px)</option>
+        <option value="bg">Backgrounds (480px)</option>
+      </select>
+    </label>
+    <button id="reset">Reset filters</button>
+  </div>
+</header>
+
+<main id="grid" aria-live="polite"></main>
+
+<aside id="modal" class="hidden" aria-modal="true" role="dialog">
+  <button id="modal-close" aria-label="Close">×</button>
+  <div class="modal-toolbar">
+    <button id="modal-mode-side"   class="active">Side by side</button>
+    <button id="modal-mode-compare">Compare slider</button>
+  </div>
+  <div class="modal-inner">
+    <div class="pane">
+      <h3>Original</h3>
+      <img id="modal-raw" alt="original" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+    </div>
+    <div class="pane">
+      <h3>Pixelated (480×576, 32-color palette)</h3>
+      <img id="modal-pixel" alt="pixelated" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+    </div>
+  </div>
+  <div class="compare-stage" id="compare-stage">
+    <div class="compare-wrap" id="compare-wrap">
+      <img id="compare-raw"   class="compare-img" alt="original"
+           src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+      <img id="compare-pixel" class="compare-img compare-pixel-overlay" alt="pixelated"
+           src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+      <div class="compare-handle" id="compare-handle" role="slider" aria-label="Drag to compare" tabindex="0">
+        <span class="compare-handle-pip">⇔</span>
+      </div>
+    </div>
+    <p class="compare-hint">Drag the handle (or use ← → keys) to wipe between original and pixelated.</p>
+  </div>
+  <div class="modal-meta" id="modal-meta"></div>
+</aside>
+
+<footer>
+  <p>Generated from <code>db/alchemical_images.db</code>. Locked palette: Smoke and Vitriol (32 colors). All images: PD or CC-licensed; click an image to see source URL and license.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

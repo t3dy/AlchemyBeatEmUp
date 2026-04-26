@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Pipeline temporary
+staging/01_raw/
+staging/02_isolated/
+staging/03_normalized/
+staging/04_downsampled/
+
+# Build / deploy
+_site/
+node_modules/
+
+# Logs
+*.log
+*.tmp

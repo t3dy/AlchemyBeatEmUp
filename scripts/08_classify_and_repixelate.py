@@ -40,13 +40,14 @@ SIZES = {
     "bg":        (256, 256),
 }
 
-# Heuristic thresholds (tuned by inspecting the 4 sample images we read)
-# A "figure" image has more midtones (engraving shading) and less
-# row-darkness alternation than a "text" page.
+# Heuristic thresholds — REVISED: only mark TEXT_ONLY when CONFIDENT.
+# False positives (figure tagged as text) are worse than false negatives.
 TEXT_PAGE_THRESHOLDS = {
-    "midtone_min": 0.18,            # min fraction of pixels in midtone band
-    "row_periodicity_max": 0.55,    # max alternation score
-    "ink_fraction_max": 0.40,       # text pages have low total ink density (most pixels are white)
+    "blank_ink_max":   0.10,   # near-blank or very sparse pages
+    "blank_mid_max":   0.15,
+    "dense_ink_min":   0.65,   # dense-text on yellowed parchment (libavius scan)
+    "dense_mid_min":   0.28,
+    "dense_period_min": 0.55,
 }
 
 POSTERIZE_BITS = 3       # 3 bits/channel = 8 levels — sharper than 2-bit
@@ -107,20 +108,22 @@ def heuristic_classify(img: Image.Image) -> tuple[str, float, dict]:
         "ink_fraction": ink_fraction,
     }
 
-    # Decision rule
-    is_text = (
-        midtone_fraction < TEXT_PAGE_THRESHOLDS["midtone_min"]
-        and row_periodicity > TEXT_PAGE_THRESHOLDS["row_periodicity_max"]
-    )
-    if is_text:
+    t = TEXT_PAGE_THRESHOLDS
+
+    # Confidence rules — only mark as TEXT_ONLY when sure:
+    # (a) almost-blank pages (sparse ink, no midtones)
+    if ink_fraction < t["blank_ink_max"] and midtone_fraction < t["blank_mid_max"]:
+        return "TEXT_ONLY", 0.0, features
+    # (b) dense-text on yellow parchment: high ink AND high midtone (parchment scan)
+    #     AND strong row periodicity (regular text-line spacing)
+    if (ink_fraction > t["dense_ink_min"]
+            and midtone_fraction > t["dense_mid_min"]
+            and row_periodicity > t["dense_period_min"]):
         return "TEXT_ONLY", 0.0, features
 
-    # If midtone is very low even without strong periodicity, it's still likely a text/blank page
-    if midtone_fraction < 0.08 and ink_fraction < 0.10:
-        return "TEXT_ONLY", 0.0, features
-
-    # Otherwise score from midtone fraction (more midtones = stronger figure)
-    score = min(1.0, midtone_fraction / 0.45)
+    # Else default to FIGURE — high-contrast engravings, illuminated MSS,
+    # and Atalanta-style figure-with-text plates all stay in.
+    score = min(1.0, max(midtone_fraction, ink_fraction * 0.5))
     return "FIGURE", score, features
 
 

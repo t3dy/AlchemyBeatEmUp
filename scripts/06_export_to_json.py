@@ -19,7 +19,8 @@ def web_path(p: str | None) -> str | None:
     if not p:
         return None
     s = p.replace("\\", "/").lstrip("/")
-    s = s.replace("staging/sprites/", "staging/sprites/")
+    # Map upstream worktree paths to repo paths
+    s = s.replace("staging/sprites_pixelated/", "staging/sprites/")
     return s
 
 
@@ -43,9 +44,15 @@ def main():
 
     images_rows = conn.execute(
         "SELECT image_id, work_slug, folio, caption, scene_summary, "
-        "       master_path, pixel_path, thumbnail_path, width_px, height_px, "
-        "       license, source_url, source_method, review_status "
-        "FROM images ORDER BY work_slug, image_id"
+        "       master_path, pixel_path, thumbnail_path, "
+        "       pixel_path_v2, thumb_path_v2, bg_path_v2, "
+        "       subject_kind, subject_score, "
+        "       width_px, height_px, license, source_url, source_method, review_status "
+        "FROM images "
+        # Only include images NOT classified as TEXT_ONLY
+        # (NULL subject_kind = unclassified yet, include them)
+        "WHERE subject_kind IS NULL OR subject_kind != 'TEXT_ONLY' "
+        "ORDER BY work_slug, image_id"
     ).fetchall()
     images = []
     for r in images_rows:
@@ -55,8 +62,11 @@ def main():
             d["raw_url"] = f"site/images/emblems/emblem-{n:02d}.jpg"
         else:
             d["raw_url"] = web_path(d["master_path"])
-        d["pixel_url"] = web_path(d["pixel_path"])
-        d["thumb_url"] = web_path(d["thumbnail_path"])
+        # Prefer v2 (cleaner, no dither, per-image palette) over v1 when available
+        d["pixel_url"] = web_path(d.get("bg_path_v2") or d["pixel_path"])
+        d["thumb_url"] = web_path(d.get("thumb_path_v2") or d["thumbnail_path"])
+        d["furniture_url"] = web_path(d.get("pixel_path_v2"))   # 96x96
+        d["v2"] = bool(d.get("bg_path_v2"))
         images.append(d)
 
     palette_rows = conn.execute(

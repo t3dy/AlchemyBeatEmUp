@@ -11,7 +11,7 @@
 <header class="site-header">
   <div class="title-row">
     <h1>Alchemical Image Database</h1>
-    <p class="subtitle">Original engravings &amp; pixelated game-asset versions, side by side</p>
+    <p class="subtitle">Original engravings &amp; pixelated game-asset versions. Text-only pages filtered out via heuristic classifier (midtone-fraction + row-periodicity); v2 sprites use per-image 16-color palette + median pre-pass + no dither.</p>
   </div>
   <div class="stats" id="stats"></div>
   <div class="controls">
@@ -45,7 +45,7 @@
       <img id="modal-raw" alt="original" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
     </div>
     <div class="pane">
-      <h3>Pixelated (480×576, 32-color palette)</h3>
+      <h3>Pixelated (v2, 256×256, per-image 16-color palette, no dither)</h3>
       <img id="modal-pixel" alt="pixelated" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
     </div>
   </div>
